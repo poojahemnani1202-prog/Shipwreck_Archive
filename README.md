@@ -26,6 +26,17 @@ The application provides a web-based interface that allows users to explore ship
 - Maintain relationships between different database entities.
 - Store and retrieve information using PostgreSQL.
 
+## Screenshots
+
+### Homepage
+![Homepage](screenshots/homepage.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Shipwreck Records
+![Wrecks](screenshots/wrecks.png)
+
 ## Database Structure
 
 The database contains the following major tables:
