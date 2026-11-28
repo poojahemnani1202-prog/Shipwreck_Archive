@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AbyssLog · Shipwreck Archive &amp; Maritime Heritage DBMS</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
+            <circle cx="18" cy="18" r="10" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+            <path d="M18 6v24M10 18h16M12 24c2 3 10 3 12 0" stroke="#d4a359" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="18" cy="12" r="2.2" fill="#38bdf8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Shipwreck Archive</div>
+          <div class="brand-sub">AbyssLog · 12-Entity RDBMS</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-icon">◈</span>
+          <span>Archive Overview</span>
+        </button>
+        <button class="nav-item" data-view="wrecks">
+          <span class="nav-icon">⚓</span>
+          <span>Wreck Registry</span>
+        </button>
+        <button class="nav-item" data-view="er-diagram">
+          <span class="nav-icon">❖</span>
+          <span>Interactive ER Diagram</span>
+        </button>
+        <button class="nav-item" data-view="operations">
+          <span class="nav-icon">⚑</span>
+          <span>Expeditions &amp; Permits</span>
+        </button>
+        <button class="nav-item" data-view="artifacts">
+          <span class="nav-icon">⚱</span>
+          <span>Artifacts &amp; Custody</span>
+        </button>
+        <button class="nav-item" data-view="studio">
+          <span class="nav-icon">⊞</span>
+          <span>12-Table CRUD Studio</span>
+        </button>
+        <button class="nav-item" data-view="sql">
+          <span class="nav-icon">&gt;_</span>
+          <span>SQL Lab Console</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-pill">
+          <span class="pulse-dot"></span>
+          <span id="db-engine-label">SQLite FK Engine Active</span>
+        </div>
+        <button id="btn-reset-db" class="btn-ghost btn-sm" title="Restore original 12-table seed dataset">
+          Reset Sample Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="view-title">Archive Overview</h1>
+          <p id="view-subtitle" class="subtitle">Bathymetric telemetry, preservation health, and relational archive metrics</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-secondary" id="quick-add-wreck">+ Register Wreck</button>
+          <button class="btn-primary" id="quick-add-survey">+ Log Survey</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div id="kpi-grid" class="kpi-grid"></div>
+
+        <div class="overview-grid">
+          <div class="panel span-2">
+            <div class="panel-header">
+              <div>
+                <h2>Global Bathymetric &amp; Depth Telemetry</h2>
+                <p class="muted">Wrecks plotted by geographic coordinates (click any node to inspect full ER dossier)</p>
+              </div>
+              <div class="legend-inline">
+                <span class="legend-dot protected"></span> Protected
+                <span class="legend-dot located"></span> Located
+                <span class="legend-dot partial"></span> Partially Salvaged
+                <span class="legend-dot full"></span> Fully Salvaged
+              </div>
+            </div>
+            <div id="world-map-wrap" class="map-wrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Structural Integrity Trends</h2>
+                <p class="muted">Condition_Surveys ratings (1–10) over time</p>
+              </div>
+            </div>
+            <div id="integrity-chart" class="chart-box"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Custody by Institution</h2>
+                <p class="muted">Artifact_Custody distribution across Organizations</p>
+              </div>
+            </div>
+            <div id="custody-chart" class="chart-box"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Latest Expedition Findings</h2>
+              <p class="muted">Recent in-situ discoveries logged via Expedition_Findings</p>
+            </div>
+            <button class="btn-ghost btn-sm" data-jump="sql">Run SQL Report →</button>
+          </div>
+          <div id="recent-findings-list" class="findings-strip"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: WRECK REGISTRY -->
+      <section id="view-wrecks" class="view">
+        <div class="toolbar">
+          <input type="search" id="wreck-search" class="input" placeholder="Search wreck name, type, sea region, nationality..." />
+          <select id="wreck-status-filter" class="input select-sm">
+            <option value="">All Statuses</option>
+            <option value="protected">Protected</option>
+            <option value="located">Located</option>
+            <option value="partially_salvaged">Partially Salvaged</option>
+            <option value="fully_salvaged">Fully Salvaged</option>
+            <option value="undiscovered">Undiscovered</option>
+          </select>
+          <button class="btn-primary" id="btn-new-wreck">+ Add Wreck</button>
+        </div>
+        <div id="wrecks-grid" class="cards-grid"></div>
+      </section>
+
+      <!-- VIEW 3: INTERACTIVE ER DIAGRAM -->
+      <section id="view-er-diagram" class="view">
+        <div class="er-layout">
+          <div class="panel er-canvas-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Shipwreck Archive — Entity Relationship Explorer</h2>
+                <p class="muted">Click any Entity box or Associative Entity (double border) to inspect attributes, cardinalities, and live row counts.</p>
+              </div>
+              <div class="er-legend">
+                <span class="er-badge entity">Entity</span>
+                <span class="er-badge weak">Associative (N:M)</span>
+                <span class="er-badge rel">Relationship</span>
+              </div>
+            </div>
+            <div id="er-svg-container" class="er-svg-container"></div>
+          </div>
+
+          <aside class="panel er-inspector" id="er-inspector">
+            <h3>Select an Entity</h3>
+            <p class="muted">Click any table node in the ER diagram to inspect its primary key, foreign keys, CHECK constraints, and jump directly to its records.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 4: OPERATIONS (EXPEDITIONS, PERMITS, DIVERS, ORGS) -->
+      <section id="view-operations" class="view">
+        <div class="subtabs">
+          <button class="subtab active" data-ops="expeditions">Expeditions &amp; Crew</button>
+          <button class="subtab" data-ops="permits">Legal Permits</button>
+          <button class="subtab" data-ops="divers">Divers Roster</button>
+          <button class="subtab" data-ops="organizations">Organizations</button>
+        </div>
+        <div id="ops-content"></div>
+      </section>
+
+      <!-- VIEW 5: ARTIFACTS & CHAIN OF CUSTODY -->
+      <section id="view-artifacts" class="view">
+        <div class="toolbar">
+          <input type="search" id="artifact-search" class="input" placeholder="Filter artifacts by name, category, material, or wreck..." />
+          <button class="btn-primary" id="btn-new-artifact">+ Catalog Artifact</button>
+          <button class="btn-secondary" id="btn-new-custody">+ Transfer Custody</button>
+        </div>
+        <div id="artifacts-list" class="artifacts-grid"></div>
+      </section>
+
+      <!-- VIEW 6: 12-TABLE CRUD STUDIO -->
+      <section id="view-studio" class="view">
+        <div class="studio-layout">
+          <div class="panel studio-sidebar">
+            <div class="studio-sidebar-title">Database Tables (12)</div>
+            <div id="studio-table-list" class="studio-table-list"></div>
+          </div>
+          <div class="panel studio-main">
+            <div class="panel-header">
+              <div>
+                <h2 id="studio-active-title">Locations</h2>
+                <p id="studio-active-desc" class="muted"></p>
+              </div>
+              <div class="toolbar-inline">
+                <input type="search" id="studio-search" class="input" placeholder="Filter rows..." />
+                <button class="btn-primary" id="studio-add-btn">+ Insert Row</button>
+              </div>
+            </div>
+            <div id="studio-table-wrap" class="table-scroll"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SQL LAB CONSOLE -->
+      <section id="view-sql" class="view">
+        <div class="sql-layout">
+          <div class="panel sql-presets-panel">
+            <h3>Lab Preset Queries (10)</h3>
+            <p class="muted">From the Shipwreck Archive DBMS specification</p>
+            <div id="sql-presets-list" class="sql-presets-list"></div>
+          </div>
+          <div class="panel sql-editor-panel">
+            <div class="panel-header">
+              <div>
+                <h2 id="sql-query-title">Custom SQLite Query Runner</h2>
+                <p id="sql-query-desc" class="muted">Execute live read-only SELECT / WITH queries against the 12-table database.</p>
+              </div>
+              <button class="btn-primary" id="btn-run-sql">▶ Run Query</button>
+            </div>
+            <textarea id="sql-editor" class="sql-textarea" spellcheck="false"></textarea>
+            <div id="sql-status-bar" class="sql-status-bar"></div>
+            <div id="sql-results-wrap" class="table-scroll"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WRECK DOSSIER DRAWER -->
+  <div id="dossier-backdrop" class="drawer-backdrop hidden">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="dossier-title">
+      <div class="drawer-header">
+        <div>
+          <span class="eyebrow" id="dossier-eyebrow">WRECK DOSSIER</span>
+          <h2 id="dossier-title">Loading...</h2>
+        </div>
+        <button class="icon-btn" id="dossier-close" aria-label="Close dossier">✕</button>
+      </div>
+      <div id="dossier-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- DYNAMIC CRUD MODAL -->
+  <div id="crud-modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="crud-modal-title">Edit Record</h3>
+        <button class="icon-btn" id="crud-modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <form id="crud-form" class="modal-body"></form>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
